@@ -55,7 +55,7 @@ class BidscubeAdPlatformView(
     override fun getView(): View = nativeView ?: View(context)
 
     override fun dispose() {
-        // Clean up resources if needed
+        nativeView = null
         if (!viewKey.isNullOrEmpty()) {
             viewRegistry.remove(viewKey)
         }

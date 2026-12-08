@@ -8,7 +8,7 @@ A Flutter SDK for displaying banner/image, video, and native ads on mobile. The 
 
 - **Flutter-only mode** is the recommended production path for **Android**.
 - **iOS native mode** is available through the native `bidscubeSdk ~> 1.2.5` pod.
-- **Android native mode** is not production-ready yet because the Kotlin bridge still returns placeholders for native ad views.
+- **Android native mode** is not production-ready: the Kotlin bridge returns `UNIMPLEMENTED` for ad views. Use `useFlutterOnly: true`.
 - **Web/Desktop** are not officially documented as supported production targets in this SDK version.
 
 In the Flutter SDK, banner/image ad rendering is exposed through `getBannerAdView()`.
@@ -45,7 +45,7 @@ dependencies:
   bidscube_sdk_flutter:
     git:
       url: https://github.com/bidscube/bidscube-sdk-flutter.git
-      ref: v1.2.10 # use the tag you want
+      ref: v1.2.13 # use the tag you want
 ```
 
 - **Private clone URL / SSH**: set `url` to a form your CI and developers can clone (for example `git@github.com:bidscube/bidscube-sdk-flutter.git` with deploy keys or SSH agent).
@@ -107,7 +107,7 @@ final config = SDKConfig.builder()
 |------|---------------------|
 | **Flutter-only** | Implemented in Dart via `VideoAdPayloadResolver`; supported on Android/iOS Flutter-only video flow |
 | **iOS native** | Config keys forwarded to native `bidscubeSdk ~> 1.2.5`; requires the native iOS SDK version with OpenRTB config APIs |
-| **Android native** | Not production-ready; Kotlin bridge returns placeholder strings for native ad views — use `useFlutterOnly: true` |
+| **Android native** | Not implemented; Kotlin bridge returns `UNIMPLEMENTED` (no silent placeholders) — use `useFlutterOnly: true` |
 
 `videoPodShowCounter` is forwarded to native SDKs and reserved for pod UI where supported. Flutter-only behavior may not display a dedicated pod counter yet.
 
@@ -397,4 +397,4 @@ This project is licensed under the MIT License — see the [LICENSE](LICENSE) fi
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md) for the full release history. Current version: **1.2.10**.
+See [CHANGELOG.md](CHANGELOG.md) for the full release history. Current version: **1.2.13**.

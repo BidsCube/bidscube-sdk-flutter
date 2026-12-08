@@ -153,7 +153,10 @@ class VideoAdPayloadResolver {
     }
 
     if (VastAdSequenceParser.isAdTagUrl(normalizedAdm)) {
-      return ResolvedVideoAdPayload(adTagUrl: normalizedAdm, position: position);
+      return ResolvedVideoAdPayload(
+        adTagUrl: normalizedAdm,
+        position: position,
+      );
     }
 
     if (VastAdSequenceParser.contentLikelyContainsVast(normalizedAdm)) {

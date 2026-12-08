@@ -249,34 +249,22 @@ public class BidscubeSdkPlugin: NSObject, FlutterPlugin {
     }
 
     private func getBannerAdView(placementId: String?, result: @escaping FlutterResult) {
-        do {
-            // TODO: Create and return actual banner ad view
-            // For now, return a placeholder
-            result("BannerAdView created for placement: \(placementId ?? "unknown")")
-        } catch {
-            result(
-                FlutterError(
-                    code: "BANNER_AD_ERROR",
-                    message: "Failed to create banner ad view: \(error.localizedDescription)",
-                    details: nil
-                ))
-        }
+        // Banner/image creatives share the native image ad view on iOS.
+        getImageAdView(placementId: placementId, result: result)
     }
 
     private func requestAd(placementId: String?, adType: String?, position: String?, result: @escaping FlutterResult) {
-        do {
-            // TODO: Request actual ad
-            // For now, just return success
-            result(
-                "Ad requested for placement: \(placementId ?? "unknown"), type: \(adType ?? "unknown"), position: \(position ?? "unknown")")
-        } catch {
-            result(
-                FlutterError(
-                    code: "REQUEST_AD_ERROR",
-                    message: "Failed to request ad: \(error.localizedDescription)",
-                    details: nil
-                ))
-        }
+        result(
+            FlutterError(
+                code: "UNIMPLEMENTED",
+                message:
+                    "iOS requestAd is not bridged. Use getBannerAdView / getNativeAdView / video view APIs, or Flutter-only mode.",
+                details: [
+                    "placementId": placementId ?? "",
+                    "adType": adType ?? "",
+                    "position": position ?? "",
+                ]
+            ))
     }
 
     private func removeAdCallback(placementId: String?, result: @escaping FlutterResult) {
@@ -299,33 +287,21 @@ public class BidscubeSdkPlugin: NSObject, FlutterPlugin {
     }
 
     private func requestConsentInfoUpdate(result: @escaping FlutterResult) {
-        do {
-            // TODO: Request actual consent info update
-            // For now, just return success
-            result("Consent info update requested")
-        } catch {
-            result(
-                FlutterError(
-                    code: "CONSENT_INFO_ERROR",
-                    message: "Failed to request consent info update: \(error.localizedDescription)",
-                    details: nil
-                ))
-        }
+        result(
+            FlutterError(
+                code: "UNIMPLEMENTED",
+                message: "iOS native consent info update is not bridged in this plugin version.",
+                details: nil
+            ))
     }
 
     private func showConsentForm(result: @escaping FlutterResult) {
-        do {
-            // TODO: Show actual consent form
-            // For now, just return success
-            result("Consent form shown")
-        } catch {
-            result(
-                FlutterError(
-                    code: "CONSENT_FORM_ERROR",
-                    message: "Failed to show consent form: \(error.localizedDescription)",
-                    details: nil
-                ))
-        }
+        result(
+            FlutterError(
+                code: "UNIMPLEMENTED",
+                message: "iOS native consent form is not bridged in this plugin version.",
+                details: nil
+            ))
     }
 
     private func getSKAdNetworkIds(result: @escaping FlutterResult) {
@@ -362,7 +338,7 @@ class NativeAdViewFactory: NSObject, FlutterPlatformViewFactory {
 
 // MARK: - Flutter Platform View
 class NativeAdPlatformView: NSObject, FlutterPlatformView {
-    private let adView: UIView
+    private var adView: UIView?
     private let frame: CGRect
 
     init(adView: UIView, frame: CGRect) {
@@ -371,6 +347,9 @@ class NativeAdPlatformView: NSObject, FlutterPlatformView {
     }
 
     func view() -> UIView {
+        guard let adView else {
+            return UIView(frame: frame)
+        }
         adView.frame = frame
         return adView
     }

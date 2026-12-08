@@ -63,25 +63,28 @@ void main() {
   });
 
   group('VideoAdRequestLoader.loadFromUrl', () {
-    test('maps HTTP 400 JSON error to HTTP_400 instead of empty VAST message', () async {
-      final loader = VideoAdRequestLoader(
-        client: _StubHttpClient(
-          http.Response(
-            '{"status":"Error","message":"Placement not found"}',
-            400,
+    test(
+      'maps HTTP 400 JSON error to HTTP_400 instead of empty VAST message',
+      () async {
+        final loader = VideoAdRequestLoader(
+          client: _StubHttpClient(
+            http.Response(
+              '{"status":"Error","message":"Placement not found"}',
+              400,
+            ),
           ),
-        ),
-      );
+        );
 
-      final result = await loader.loadFromUrl(
-        apiURL: 'https://example.com/sdk?id=1',
-        config: OpenRtbTestFixtures.defaultConfig(),
-      );
+        final result = await loader.loadFromUrl(
+          apiURL: 'https://example.com/sdk?id=1',
+          config: OpenRtbTestFixtures.defaultConfig(),
+        );
 
-      expect(result.isSuccess, isFalse);
-      expect(result.errorCode, 'HTTP_400');
-      expect(result.errorMessage, 'Placement not found');
-    });
+        expect(result.isSuccess, isFalse);
+        expect(result.errorCode, 'HTTP_400');
+        expect(result.errorMessage, 'Placement not found');
+      },
+    );
 
     test('maps empty 200 body to NO_FILL', () async {
       final loader = VideoAdRequestLoader(

@@ -51,6 +51,7 @@ class _FlutterNativeAdViewState extends State<FlutterNativeAdView> {
   bool _hasError = false;
   NativeAdData? _adData;
   AdPosition _currentPosition = AdPosition.unknown;
+  bool _disposed = false;
 
   @override
   void initState() {
@@ -59,12 +60,20 @@ class _FlutterNativeAdViewState extends State<FlutterNativeAdView> {
     _loadNativeAd();
   }
 
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
   Future<void> _loadNativeAd() async {
     widget.callback?.onAdLoading(widget.placementId);
 
     try {
       // Request native ad from Bidscube API
       final adData = await _requestNativeAd();
+
+      if (_disposed || !mounted) return;
 
       if (adData != null) {
         setState(() {
@@ -87,6 +96,7 @@ class _FlutterNativeAdViewState extends State<FlutterNativeAdView> {
         throw Exception('No native ad available');
       }
     } catch (e) {
+      if (!mounted || _disposed) return;
       setState(() {
         _hasError = true;
         _isLoading = false;

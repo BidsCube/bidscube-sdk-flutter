@@ -56,6 +56,7 @@ class _WebViewImageAdViewState extends State<WebViewImageAdView> {
   bool _hasError = false;
   String? _adClickUrl;
   AdPosition _currentPosition = AdPosition.unknown;
+  bool _disposed = false;
 
   @override
   void initState() {
@@ -63,6 +64,12 @@ class _WebViewImageAdViewState extends State<WebViewImageAdView> {
     _currentPosition = widget.position;
     _initializeWebView();
     _loadAd();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 
   void _initializeWebView() {
@@ -83,6 +90,7 @@ class _WebViewImageAdViewState extends State<WebViewImageAdView> {
             return NavigationDecision.prevent;
           },
           onPageFinished: (String url) {
+            if (!mounted || _disposed) return;
             setState(() {
               _isLoading = false;
             });
@@ -90,6 +98,7 @@ class _WebViewImageAdViewState extends State<WebViewImageAdView> {
             widget.callback?.onAdDisplayed(widget.placementId);
           },
           onWebResourceError: (WebResourceError error) {
+            if (!mounted || _disposed) return;
             setState(() {
               _hasError = true;
               _isLoading = false;
@@ -120,12 +129,15 @@ class _WebViewImageAdViewState extends State<WebViewImageAdView> {
   Future<void> _loadAd() async {
     // Avoid calling host callbacks synchronously during initState/build
     SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _disposed) return;
       widget.callback?.onAdLoading(widget.placementId);
     });
 
     try {
       // Request the actual ad data from the API
       final adData = await _requestAd();
+
+      if (_disposed || !mounted) return;
 
       if (adData != null && adData['adm'] != null) {
         // If host app provided onAdRenderOverride, call it and skip loading the WebView
@@ -162,6 +174,7 @@ class _WebViewImageAdViewState extends State<WebViewImageAdView> {
         throw Exception('Ad not loaded or placement ID does not exist');
       }
     } catch (e) {
+      if (!mounted || _disposed) return;
       setState(() {
         _hasError = true;
         _isLoading = false;

@@ -4,6 +4,7 @@ import 'core/callbacks.dart';
 import 'core/ad_position.dart';
 import 'core/ad_type.dart';
 import 'core/logger.dart';
+import 'core/sdk_exceptions.dart';
 import 'core/video_ui_policy.dart';
 import 'platform/bidscube_platform.dart';
 import 'platform/method_channel_bidscube.dart';
@@ -12,10 +13,12 @@ import 'platform/flutter_only_bidscube.dart';
 /// Main BidsCube SDK class for Flutter
 class BidscubeSDK {
   static BidscubePlatform _platform = MethodChannelBidscube();
+  static BidscubePlatform? _debugPlatformOverride;
   static bool _isInitialized = false;
   static SDKConfig? _config;
   static bool _useFlutterOnly = false;
-  static VideoFullscreenPolicy _videoFullscreenPolicy = VideoFullscreenPolicy.auto;
+  static VideoFullscreenPolicy _videoFullscreenPolicy =
+      VideoFullscreenPolicy.auto;
 
   /// Current video fullscreen policy. Default [VideoFullscreenPolicy.auto]:
   /// Android TV / Apple TV always fullscreen; phone fullscreen for
@@ -26,6 +29,28 @@ class BidscubeSDK {
   /// Override fullscreen behavior for video ads (phone and TV).
   static void setVideoFullscreenPolicy(VideoFullscreenPolicy policy) {
     _videoFullscreenPolicy = policy;
+  }
+
+  /// Inject a platform backend. For unit tests only.
+  ///
+  /// When set, [initialize] uses this instance instead of constructing
+  /// [FlutterOnlyBidscube] or [MethodChannelBidscube].
+  @visibleForTesting
+  static void debugSetPlatform(BidscubePlatform platform) {
+    _debugPlatformOverride = platform;
+    _platform = platform;
+  }
+
+  /// Reset static SDK state. For unit tests only.
+  @visibleForTesting
+  static void debugReset() {
+    _platform.cleanup();
+    _debugPlatformOverride = null;
+    _platform = MethodChannelBidscube();
+    _isInitialized = false;
+    _config = null;
+    _useFlutterOnly = false;
+    _videoFullscreenPolicy = VideoFullscreenPolicy.auto;
   }
 
   /// Initialize the BidsCube SDK
@@ -42,7 +67,9 @@ class BidscubeSDK {
     SDKLogger.setEnabled(config.enableLogging);
     SDKLogger.setDebugMode(config.enableDebugMode);
 
-    if (useFlutterOnly) {
+    if (_debugPlatformOverride != null) {
+      _platform = _debugPlatformOverride!;
+    } else if (useFlutterOnly) {
       _platform = FlutterOnlyBidscube();
     } else {
       _platform = MethodChannelBidscube();
@@ -279,7 +306,7 @@ class BidscubeSDK {
   /// Check if SDK is initialized
   static void _checkInitialized() {
     if (!_isInitialized) {
-      throw Exception('BidscubeSDK not initialized. Call initialize() first.');
+      throw const SdkNotInitializedException();
     }
   }
 }

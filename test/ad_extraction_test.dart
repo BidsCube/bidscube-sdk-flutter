@@ -35,7 +35,8 @@ void main() {
     });
 
     test('Unwrap strict JSON adm envelope', () {
-      const adm = r'{ "adm": "<a href=\"https://example.com\"><img src=\"https://cdn.example/b.png\"/></a>" }';
+      const adm =
+          r'{ "adm": "<a href=\"https://example.com\"><img src=\"https://cdn.example/b.png\"/></a>" }';
 
       final content = AdmMarkupExtractor.extractRenderMarkup(adm);
 
@@ -45,8 +46,7 @@ void main() {
 
     test('admFromResponse normalizes map and string adm values', () {
       final fromString = AdmMarkupExtractor.admFromResponse({
-        'adm':
-            r'{ "adm" : document.write(<span>Banner</span>); }',
+        'adm': r'{ "adm" : document.write(<span>Banner</span>); }',
       });
 
       expect(fromString, '<span>Banner</span>');
@@ -84,7 +84,15 @@ void main() {
         final request = await client.getUrl(uri);
         final response = await request.close();
         final body = await response.transform(utf8.decoder).join();
-        final data = json.decode(body) as Map<String, dynamic>;
+        if (response.statusCode != HttpStatus.ok) {
+          markTestSkipped('SSP unavailable (${response.statusCode})');
+          return;
+        }
+        final data = json.decode(body);
+        if (data is! Map || data['adm'] is! String) {
+          markTestSkipped('SSP response has no string adm payload');
+          return;
+        }
         final content = AdmMarkupExtractor.extractRenderMarkup(
           data['adm'] as String,
         );
@@ -92,6 +100,8 @@ void main() {
         expect(content.contains('"adm"'), false);
         expect(content.contains(RegExp(r'^\s*\{\s*$', multiLine: true)), false);
         expect(content.contains('<div'), true);
+      } on SocketException {
+        markTestSkipped('SSP unreachable');
       } finally {
         client.close(force: true);
       }

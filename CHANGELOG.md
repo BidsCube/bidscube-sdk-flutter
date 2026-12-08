@@ -1,3 +1,11 @@
+## 1.2.13
+
+* **Android native bridge:** silent placeholder success strings for ad views / `requestAd` / consent are replaced with `UNIMPLEMENTED` `FlutterError`s. Dart maps missing plugin and `UNIMPLEMENTED` to `NativeBridgeUnsupportedException` instead of a grey dummy `PlatformView`.
+* **iOS:** `getBannerAdView` now uses the native image ad view (parity with `getImageAdView`). `requestAd` and native consent APIs return `UNIMPLEMENTED` instead of fake success.
+* **Lifecycle:** cancel `BannerAdView` timers; guard WebView/native/IMA `setState` after async work; clear Android `PlatformView` native views in `dispose()`; register `BidscubeSdkPlugin` from `MainActivity`.
+* **iOS Privacy Manifest:** add `PrivacyInfo.xcprivacy` and ship it from the podspec resource bundle.
+* **Version sync:** `pubspec.yaml`, Android `versionName`/`versionCode`, iOS podspec, `Constants.sdkVersion`, and README installation snippet all report **1.2.13**.
+
 ## 1.2.10
 
 * **TV video policy** (parity with Android TV / Apple TV): `BidscubeSDK.setVideoFullscreenPolicy` (`auto` / `forceFullscreen` / `forceWindowed`). `auto` opens video fullscreen on Android TV, Fire TV, and Apple TV.

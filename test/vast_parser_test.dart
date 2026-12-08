@@ -74,16 +74,19 @@ void main() {
       expect(parsed.adTitle, 'Sample Skippable VAST Ad With Preview');
     });
 
-    test('returns default 15s skip when companion is absent and skipoffset missing', () {
-      final parsed = VastParser.tryParse(_vastWithoutPreview);
-      expect(parsed, isNotNull);
-      expect(parsed!.explicitSkipOffsetSeconds, isNull);
-      expect(parsed.skipOffsetSeconds, Constants.defaultSkipOffsetSeconds);
-      expect(parsed.previewImageUrl, isNull);
-      expect(parsed.hasCompanion, isFalse);
-      expect(parsed.endCardClickUrl, isNull);
-      expect(parsed.adTitle, 'Doordash-35min-burger-3-1x1.mp4');
-    });
+    test(
+      'returns default 15s skip when companion is absent and skipoffset missing',
+      () {
+        final parsed = VastParser.tryParse(_vastWithoutPreview);
+        expect(parsed, isNotNull);
+        expect(parsed!.explicitSkipOffsetSeconds, isNull);
+        expect(parsed.skipOffsetSeconds, Constants.defaultSkipOffsetSeconds);
+        expect(parsed.previewImageUrl, isNull);
+        expect(parsed.hasCompanion, isFalse);
+        expect(parsed.endCardClickUrl, isNull);
+        expect(parsed.adTitle, 'Doordash-35min-burger-3-1x1.mp4');
+      },
+    );
 
     test('parses HTML, IFrame, tracking and prefers HTML companion', () {
       const vast = '''
@@ -160,7 +163,10 @@ void main() {
 </VAST>''';
 
       final parsed = VastParser.tryParse(vast);
-      expect(parsed!.preferredCompanion!.resourceType, VastCompanionResourceType.html);
+      expect(
+        parsed!.preferredCompanion!.resourceType,
+        VastCompanionResourceType.html,
+      );
     });
 
     test('tryParse returns null for invalid XML', () {

@@ -6,7 +6,7 @@
 /// Android TV and Apple TV use the same Flutter video path with fullscreen
 /// and remote-friendly controls (`VideoFullscreenPolicy.auto`).
 /// Flutter-only mode is the recommended production path for Android.
-/// Web/Desktop are not official production targets in v1.2.10.
+/// Web/Desktop are not official production targets in v1.2.13.
 ///
 /// Banner/image creatives are exposed through [BidscubeSDK.getBannerAdView].
 library;
@@ -36,6 +36,7 @@ export 'src/platform/flutter_only_bidscube.dart';
 
 // Core utilities
 export 'src/core/constants.dart';
+export 'src/core/sdk_exceptions.dart';
 export 'src/core/vast_parser.dart';
 export 'src/core/ad_request_client.dart';
 export 'src/core/url_builder.dart';

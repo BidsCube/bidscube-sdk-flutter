@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import '../core/callbacks.dart';
 
@@ -31,6 +33,7 @@ class _BannerAdViewState extends State<BannerAdView> {
   bool _isLoading = true;
   bool _hasError = false;
   String? _errorMessage;
+  Timer? _loadTimer;
 
   @override
   void initState() {
@@ -38,23 +41,28 @@ class _BannerAdViewState extends State<BannerAdView> {
     _loadAd();
   }
 
+  @override
+  void dispose() {
+    _loadTimer?.cancel();
+    super.dispose();
+  }
+
   void _loadAd() {
     widget.callback?.onAdLoading(widget.placementId);
 
     // Simulate ad loading failure to show error placeholder
-    Future.delayed(const Duration(seconds: 2), () {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-          _hasError = true;
-          _errorMessage = 'Ad not loaded or placement ID does not exist';
-        });
-        widget.callback?.onAdFailed(
-          widget.placementId,
-          'LOAD_ERROR',
-          'Ad not loaded or placement ID does not exist',
-        );
-      }
+    _loadTimer = Timer(const Duration(seconds: 2), () {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _hasError = true;
+        _errorMessage = 'Ad not loaded or placement ID does not exist';
+      });
+      widget.callback?.onAdFailed(
+        widget.placementId,
+        'LOAD_ERROR',
+        'Ad not loaded or placement ID does not exist',
+      );
     });
   }
 

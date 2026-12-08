@@ -581,8 +581,10 @@ class _ImaVastVideoAdViewState extends State<ImaVastVideoAdView>
       if (override != null && override.isNotEmpty) {
         final vastXml = override;
         _parseVastMetadata(vastXml);
+        if (!mounted) return;
         setState(() => _isLoading = false);
         await Future.delayed(const Duration(milliseconds: 500));
+        if (!mounted) return;
         if (widget.callback?.onAdRenderOverride == null) {
           await _requestAds(_adDisplayContainer, vastXml);
         }
@@ -613,6 +615,7 @@ class _ImaVastVideoAdViewState extends State<ImaVastVideoAdView>
           'VAST ad request failed: ${loadResult.errorCode} ${loadResult.errorMessage}',
           null,
         );
+        if (!mounted) return;
         setState(() {
           _hasError = true;
           _isLoading = false;
@@ -650,20 +653,21 @@ class _ImaVastVideoAdViewState extends State<ImaVastVideoAdView>
       }
 
       if (resolved.adTagUrl != null && resolved.adTagUrl!.isNotEmpty) {
+        if (!mounted) return;
         setState(() => _isLoading = false);
         await Future.delayed(const Duration(milliseconds: 500));
-        await _requestAdsByAdTagUrl(
-          _adDisplayContainer,
-          resolved.adTagUrl!,
-        );
+        if (!mounted) return;
+        await _requestAdsByAdTagUrl(_adDisplayContainer, resolved.adTagUrl!);
         return;
       }
 
       final inlineVast = resolved.adsResponse ?? resolved.vastXml;
       if (inlineVast != null && inlineVast.isNotEmpty) {
         _parseVastMetadata(inlineVast);
+        if (!mounted) return;
         setState(() => _isLoading = false);
         await Future.delayed(const Duration(milliseconds: 500));
+        if (!mounted) return;
         await _requestAds(_adDisplayContainer, inlineVast);
         return;
       }
@@ -671,6 +675,7 @@ class _ImaVastVideoAdViewState extends State<ImaVastVideoAdView>
       throw Exception('No playable VAST payload received from server');
     } catch (e) {
       SDKLogger.error('VAST ad request failed', e);
+      if (!mounted) return;
       setState(() {
         _hasError = true;
         _isLoading = false;
@@ -716,6 +721,7 @@ class _ImaVastVideoAdViewState extends State<ImaVastVideoAdView>
   }
 
   Future<void> _resumeContent() async {
+    if (!mounted) return;
     setState(() => _shouldShowContentVideo = true);
 
     if (_adsManager != null) {
@@ -738,6 +744,11 @@ class _ImaVastVideoAdViewState extends State<ImaVastVideoAdView>
   }
 
   Future<void> _pauseContent() {
+    if (!mounted) {
+      _contentProgressTimer?.cancel();
+      _contentProgressTimer = null;
+      return _contentVideoController?.pause() ?? Future.value();
+    }
     setState(() => _shouldShowContentVideo = false);
     _contentProgressTimer?.cancel();
     _contentProgressTimer = null;
@@ -903,12 +914,12 @@ class _ImaVastVideoAdViewState extends State<ImaVastVideoAdView>
   }
 
   bool get _isFullScreenLayout => VideoUiPolicy.shouldShowFullscreen(
-        policy: BidscubeSDK.videoFullscreenPolicy,
-        isTelevision: _isTelevision,
-        position: _currentPosition == AdPosition.unknown
-            ? widget.position
-            : _currentPosition,
-      );
+    policy: BidscubeSDK.videoFullscreenPolicy,
+    isTelevision: _isTelevision,
+    position: _currentPosition == AdPosition.unknown
+        ? widget.position
+        : _currentPosition,
+  );
 
   Size _layoutSize(BoxConstraints constraints) {
     if (_isFullScreenLayout &&
@@ -945,110 +956,110 @@ class _ImaVastVideoAdViewState extends State<ImaVastVideoAdView>
         unawaited(_handleSystemBack(context));
       },
       child: LayoutBuilder(
-      builder: (context, constraints) {
-        final size = _layoutSize(constraints);
+        builder: (context, constraints) {
+          final size = _layoutSize(constraints);
 
-        if (_showEndCard) {
-          return _wrapLayout(
-            VideoEndCardView(
-              companion: _companion,
-              previewImageUrl: _previewImageUrl,
-              adTitle: _adTitle,
-              clickUrl: _endCardClickUrl,
-              width: size.width,
-              height: size.height,
-              onClose: _handleManualClose,
-              onTap: _endCardClickUrl != null ? _handleEndCardClick : null,
-            ),
-            size,
-          );
-        }
-
-        final positionStyle = _getPositionBasedStyle();
-
-        if (_isLoading) {
-          return _wrapLayout(
-            Container(
-              decoration: BoxDecoration(
-                color: positionStyle.backgroundColor,
-                borderRadius: BorderRadius.circular(
-                  positionStyle.borderRadius ?? 0,
-                ),
-                border: positionStyle.border,
-                boxShadow: positionStyle.boxShadow,
+          if (_showEndCard) {
+            return _wrapLayout(
+              VideoEndCardView(
+                companion: _companion,
+                previewImageUrl: _previewImageUrl,
+                adTitle: _adTitle,
+                clickUrl: _endCardClickUrl,
+                width: size.width,
+                height: size.height,
+                onClose: _handleManualClose,
+                onTap: _endCardClickUrl != null ? _handleEndCardClick : null,
               ),
-              child: const Center(child: CircularProgressIndicator()),
-            ),
-            size,
-          );
-        }
+              size,
+            );
+          }
 
-        if (_hasError) {
-          return _wrapLayout(
-            Container(
-              decoration: BoxDecoration(
-                color: positionStyle.backgroundColor,
-                borderRadius: BorderRadius.circular(
-                  positionStyle.borderRadius ?? 0,
+          final positionStyle = _getPositionBasedStyle();
+
+          if (_isLoading) {
+            return _wrapLayout(
+              Container(
+                decoration: BoxDecoration(
+                  color: positionStyle.backgroundColor,
+                  borderRadius: BorderRadius.circular(
+                    positionStyle.borderRadius ?? 0,
+                  ),
+                  border: positionStyle.border,
+                  boxShadow: positionStyle.boxShadow,
                 ),
-                border: positionStyle.border,
-                boxShadow: positionStyle.boxShadow,
+                child: const Center(child: CircularProgressIndicator()),
               ),
-              child: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(Icons.block, color: Colors.grey, size: 48),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Ad not loaded or placement ID does not exist',
-                      style: TextStyle(
-                        color: Colors.grey,
-                        fontWeight: FontWeight.bold,
+              size,
+            );
+          }
+
+          if (_hasError) {
+            return _wrapLayout(
+              Container(
+                decoration: BoxDecoration(
+                  color: positionStyle.backgroundColor,
+                  borderRadius: BorderRadius.circular(
+                    positionStyle.borderRadius ?? 0,
+                  ),
+                  border: positionStyle.border,
+                  boxShadow: positionStyle.boxShadow,
+                ),
+                child: Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.block, color: Colors.grey, size: 48),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Ad not loaded or placement ID does not exist',
+                        style: TextStyle(
+                          color: Colors.grey,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        textAlign: TextAlign.center,
                       ),
-                      textAlign: TextAlign.center,
+                    ],
+                  ),
+                ),
+              ),
+              size,
+            );
+          }
+
+          return _wrapLayout(
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: Colors.black,
+                borderRadius: BorderRadius.circular(widget.borderRadius ?? 0.0),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(widget.borderRadius ?? 0.0),
+                child: Stack(
+                  fit: StackFit.expand,
+                  alignment: Alignment.center,
+                  children: <Widget>[
+                    Positioned.fill(
+                      child: Center(
+                        child: SizedBox(
+                          width: size.width,
+                          height: size.height,
+                          child: _adDisplayContainer,
+                        ),
+                      ),
                     ),
+                    if (_shouldShowContentVideo &&
+                        _contentVideoController?.value.isInitialized == true)
+                      Center(child: VideoPlayer(_contentVideoController!)),
+                    _buildVideoControlsOverlay(context),
                   ],
                 ),
               ),
             ),
             size,
           );
-        }
-
-        return _wrapLayout(
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: Colors.black,
-              borderRadius: BorderRadius.circular(widget.borderRadius ?? 0.0),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(widget.borderRadius ?? 0.0),
-              child: Stack(
-                fit: StackFit.expand,
-                alignment: Alignment.center,
-                children: <Widget>[
-                  Positioned.fill(
-                    child: Center(
-                      child: SizedBox(
-                        width: size.width,
-                        height: size.height,
-                        child: _adDisplayContainer,
-                      ),
-                    ),
-                  ),
-                  if (_shouldShowContentVideo &&
-                      _contentVideoController?.value.isInitialized == true)
-                    Center(child: VideoPlayer(_contentVideoController!)),
-                  _buildVideoControlsOverlay(context),
-                ],
-              ),
-            ),
-          ),
-          size,
-        );
-      },
-    ),
+        },
+      ),
     );
   }
 }

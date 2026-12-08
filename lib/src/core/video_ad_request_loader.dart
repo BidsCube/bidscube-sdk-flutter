@@ -60,13 +60,13 @@ class VideoAdLoadResult {
 
 /// Shared video ad HTTP fetch + VAST/JSON payload resolution.
 class VideoAdRequestLoader {
-  VideoAdRequestLoader({http.Client? client}) : _client = client ?? http.Client();
+  VideoAdRequestLoader({http.Client? client})
+    : _client = client ?? http.Client();
 
   final http.Client _client;
 
   static bool hasPlayablePayload(ResolvedVideoAdPayload payload) {
-    final playable =
-        payload.adsResponse ?? payload.vastXml ?? payload.adTagUrl;
+    final playable = payload.adsResponse ?? payload.vastXml ?? payload.adTagUrl;
     return playable != null && playable.trim().isNotEmpty;
   }
 
@@ -82,9 +82,7 @@ class VideoAdRequestLoader {
 
     late http.Response response;
     try {
-      response = await _client
-          .get(uri, headers: headers)
-          .timeout(timeout);
+      response = await _client.get(uri, headers: headers).timeout(timeout);
     } catch (e) {
       SDKLogger.error('Video ad HTTP request failed', e);
       return VideoAdLoadResult.failure(
@@ -114,8 +112,8 @@ class VideoAdRequestLoader {
       return VideoAdLoadResult.failure(
         statusCode: response.statusCode,
         errorCode: 'HTTP_${response.statusCode}',
-        errorMessage: serverMessage ??
-            'Ad server returned HTTP ${response.statusCode}',
+        errorMessage:
+            serverMessage ?? 'Ad server returned HTTP ${response.statusCode}',
         responseBody: body,
       );
     }
@@ -133,8 +131,8 @@ class VideoAdRequestLoader {
     return VideoAdLoadResult.failure(
       statusCode: response.statusCode,
       errorCode: 'NO_PLAYABLE_PAYLOAD',
-      errorMessage: serverMessage ??
-          'No playable VAST payload received from server',
+      errorMessage:
+          serverMessage ?? 'No playable VAST payload received from server',
       responseBody: body,
     );
   }

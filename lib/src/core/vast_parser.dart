@@ -390,8 +390,7 @@ class VastAd {
   int get skipOffsetSeconds {
     for (final creative in creatives) {
       if (creative is VastLinearCreative) {
-        return creative.skipOffsetSeconds ??
-            Constants.defaultSkipOffsetSeconds;
+        return creative.skipOffsetSeconds ?? Constants.defaultSkipOffsetSeconds;
       }
     }
     return Constants.defaultSkipOffsetSeconds;

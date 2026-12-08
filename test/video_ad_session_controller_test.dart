@@ -37,22 +37,25 @@ void main() {
       expect(session.closedCount, 1);
     });
 
-    test('autoClose=false with static companion shows end card and releases player', () {
-      final session = VideoAdSessionController(
-        autoClose: false,
-        isRewarded: false,
-        hasCompanion: true,
-      );
+    test(
+      'autoClose=false with static companion shows end card and releases player',
+      () {
+        final session = VideoAdSessionController(
+          autoClose: false,
+          isRewarded: false,
+          hasCompanion: true,
+        );
 
-      session.onLinearVideoComplete();
+        session.onLinearVideoComplete();
 
-      expect(session.closed, isFalse);
-      expect(session.showEndCard, isTrue);
-      expect(session.showManualCloseButton, isFalse);
-      expect(session.postVideoPhase, VideoAdPostVideoPhase.companionEndCard);
-      expect(session.playerReleased, isTrue);
-      expect(session.playerVisible, isFalse);
-    });
+        expect(session.closed, isFalse);
+        expect(session.showEndCard, isTrue);
+        expect(session.showManualCloseButton, isFalse);
+        expect(session.postVideoPhase, VideoAdPostVideoPhase.companionEndCard);
+        expect(session.playerReleased, isTrue);
+        expect(session.playerVisible, isFalse);
+      },
+    );
 
     test('autoClose=false without companion keeps player for last frame', () {
       final session = VideoAdSessionController(
@@ -96,26 +99,29 @@ void main() {
       expect(session.rewardedCount, 1);
     });
 
-    test('interactive post-video content is not closed after linear complete', () {
-      final session = VideoAdSessionController(
-        autoClose: false,
-        isRewarded: false,
-        hasCompanion: true,
-      );
+    test(
+      'interactive post-video content is not closed after linear complete',
+      () {
+        final session = VideoAdSessionController(
+          autoClose: false,
+          isRewarded: false,
+          hasCompanion: true,
+        );
 
-      session.onLinearVideoComplete(holdForInteractiveContent: true);
+        session.onLinearVideoComplete(holdForInteractiveContent: true);
 
-      expect(session.completed, isTrue);
-      expect(session.closed, isFalse);
-      expect(session.showEndCard, isFalse);
-      expect(session.postVideoPhase, VideoAdPostVideoPhase.interactivePlayer);
-      expect(session.playerReleased, isFalse);
+        expect(session.completed, isTrue);
+        expect(session.closed, isFalse);
+        expect(session.showEndCard, isFalse);
+        expect(session.postVideoPhase, VideoAdPostVideoPhase.interactivePlayer);
+        expect(session.playerReleased, isFalse);
 
-      session.endInteractivePostVideoContent();
+        session.endInteractivePostVideoContent();
 
-      expect(session.showEndCard, isTrue);
-      expect(session.playerReleased, isTrue);
-    });
+        expect(session.showEndCard, isTrue);
+        expect(session.playerReleased, isTrue);
+      },
+    );
 
     test('manual and system close fire once', () {
       final session = VideoAdSessionController(

@@ -67,9 +67,10 @@ class AdmMarkupExtractor {
       // Loose `{ "adm": ... }` envelopes (e.g. unquoted document.write) below.
     }
 
-    final loose = RegExp(r'^\s*\{\s*"adm"\s*:\s*', dotAll: true).firstMatch(
-      trimmed,
-    );
+    final loose = RegExp(
+      r'^\s*\{\s*"adm"\s*:\s*',
+      dotAll: true,
+    ).firstMatch(trimmed);
     if (loose != null) {
       var inner = trimmed.substring(loose.end).trimRight();
       if (inner.endsWith('}')) {

@@ -1,10 +1,13 @@
 /// Post-linear video UI phase for fullscreen ads.
 enum VideoAdPostVideoPhase {
   none,
+
   /// IMA/player still showing interactive or mini-game content.
   interactivePlayer,
+
   /// Companion end card visible; linear player may be released.
   companionEndCard,
+
   /// Last frame frozen; manual close only.
   lastFrame,
 }

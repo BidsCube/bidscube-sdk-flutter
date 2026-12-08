@@ -28,7 +28,10 @@ class FlutterOnlyBidscube extends BidscubePlatform {
       _adClient = AdRequestClient(
         baseUrl: config.baseURL,
         timeout: Duration(milliseconds: config.defaultAdTimeout),
-        defaultHeaders: {'X-SDK-Version': '1.0.0', 'X-Platform': 'Flutter'},
+        defaultHeaders: {
+          'X-SDK-Version': Constants.sdkVersion,
+          'X-Platform': 'Flutter',
+        },
         userId: config.userId,
       );
 

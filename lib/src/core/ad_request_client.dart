@@ -183,7 +183,8 @@ class AdRequestClient {
       };
 
       final resolvedConfig =
-          config ?? SDKConfig(baseURL: baseUrl, defaultAdTimeout: timeout.inMilliseconds);
+          config ??
+          SDKConfig(baseURL: baseUrl, defaultAdTimeout: timeout.inMilliseconds);
       final loader = VideoAdRequestLoader(client: _client);
       final loadResult = await loader.loadFromUrl(
         apiURL: apiURL,
@@ -205,11 +206,7 @@ class AdRequestClient {
           payload.adsResponse ?? payload.vastXml ?? payload.adTagUrl ?? '';
 
       if (callback?.onAdRenderOverride != null) {
-        callback!.onAdRenderOverride!(
-          placementId,
-          playable,
-          payload.position,
-        );
+        callback!.onAdRenderOverride!(placementId, playable, payload.position);
       } else {
         callback?.onAdLoaded(placementId);
       }

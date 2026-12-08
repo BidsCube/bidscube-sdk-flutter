@@ -28,10 +28,7 @@ void main() {
 
     test('SDKConfig autoClose defaults to false and can be set explicitly', () {
       expect(SDKConfig(baseURL: 'https://example.com').autoClose, false);
-      expect(
-        SDKConfig.builder().autoClose(true).build().autoClose,
-        isTrue,
-      );
+      expect(SDKConfig.builder().autoClose(true).build().autoClose, isTrue);
     });
 
     test('SDKConfig should convert to map correctly', () {
@@ -117,10 +114,35 @@ void main() {
       );
     });
 
-    test('BidscubeSDK exposes legacy getVideoAdView API', () {
-      expect(BidscubeSDK.getVideoAdView, isA<Function>());
-      expect(BidscubeSDK.getInterstitialVideoAdView, isA<Function>());
-      expect(BidscubeSDK.getRewardedVideoAdView, isA<Function>());
+    test('SDKConfig OpenRTB fields round-trip through toMap/fromMap', () {
+      final original = SDKConfig.builder()
+          .openRtbPodMetadataEnabled(false)
+          .videoPodDurationValidationMode(
+            OpenRtbPodDurationValidationMode.strict,
+          )
+          .videoPodSkipPolicy(OpenRtbPodSkipPolicy.failEntirePod)
+          .videoPodContinueOnSlotError(false)
+          .videoPodShowCounter(false)
+          .autoClose(true)
+          .build();
+
+      final restored = SDKConfig.fromMap(original.toMap());
+      expect(restored.openRtbPodMetadataEnabled, isFalse);
+      expect(
+        restored.videoPodDurationValidationMode,
+        OpenRtbPodDurationValidationMode.strict,
+      );
+      expect(restored.videoPodSkipPolicy, OpenRtbPodSkipPolicy.failEntirePod);
+      expect(restored.videoPodContinueOnSlotError, isFalse);
+      expect(restored.videoPodShowCounter, isFalse);
+      expect(restored.autoClose, isTrue);
+    });
+
+    test('AdPositionExtension.fromValue maps server integers', () {
+      expect(AdPositionExtension.fromValue(0), AdPosition.unknown);
+      expect(AdPositionExtension.fromValue(4), AdPosition.header);
+      expect(AdPositionExtension.fromValue(7), AdPosition.fullScreen);
+      expect(AdPositionExtension.fromValue(99), AdPosition.unknown);
     });
 
     test('onAdRenderOverride receives placement before adm payload', () {

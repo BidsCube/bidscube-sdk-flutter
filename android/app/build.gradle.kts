@@ -23,8 +23,8 @@ android {
         applicationId = "com.bidscube.bidscube_sdk_flutter"
         minSdk = 24
         targetSdk = flutter.targetSdkVersion
-        versionCode = 10209
-        versionName = "1.2.9"
+        versionCode = 10213
+        versionName = "1.2.13"
     }
 
     buildTypes {

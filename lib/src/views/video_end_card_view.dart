@@ -69,7 +69,9 @@ class _VideoEndCardViewState extends State<VideoEndCardView> {
   Widget build(BuildContext context) {
     final topPadding = MediaQuery.paddingOf(context).top;
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
-    final title = widget.adTitle.trim().isNotEmpty ? widget.adTitle.trim() : 'Ad';
+    final title = widget.adTitle.trim().isNotEmpty
+        ? widget.adTitle.trim()
+        : 'Ad';
     final companion = widget.companion;
     final useRichEndCard =
         companion != null &&
